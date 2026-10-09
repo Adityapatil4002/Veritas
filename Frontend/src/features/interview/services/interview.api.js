@@ -71,3 +71,10 @@ export const generateResumePdf = async (interviewReportId) => {
   );
   return response.data;
 };
+/**
+ * Get user aggregate statistics
+ */
+export const getUserStats = async () => {
+  const response = await api.get("/api/interview/stats");
+  return response.data;
+};

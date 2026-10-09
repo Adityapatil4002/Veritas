@@ -1,225 +1,170 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../services/hooks/useAuth";
+import { SignIn } from "@clerk/clerk-react";
+import { Link } from "react-router-dom";
 
 const Login = () => {
-  const { login, user, loading } = useAuth();
-  const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // If user is already logged in → go to home
-  useEffect(() => {
-    if (!loading && user) {
-      navigate("/", { replace: true });
-    }
-  }, [user, loading, navigate]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      await login({ email, password });
-      navigate("/", { replace: true });
-    } catch (error) {
-      console.error("Login failed:", error);
-      setIsSubmitting(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div className="text-zinc-400 tracking-widest text-sm uppercase animate-pulse">
-          Authenticating...
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <>
-      {/* 
-        Custom styles for the premium minimal animation. 
-        Kept inline for component portability. 
-      */}
-      <style>{`
-        @keyframes scan-line {
-          0%, 100% { top: 0%; opacity: 0; }
-          10%, 90% { opacity: 1; }
-          50% { top: 100%; }
-        }
-        .animate-scan {
-          animation: scan-line 3s ease-in-out infinite;
-        }
-        @keyframes float-up {
-          0% { transform: translateY(10px); opacity: 0; }
-          100% { transform: translateY(0); opacity: 1; }
-        }
-        .animate-fade-in-up {
-          animation: float-up 0.8s ease-out forwards;
-        }
-      `}</style>
+    <div className="min-h-screen w-full bg-[#18181b] text-[#f4f4f5] flex font-sans">
+      {/* ==================== LEFT SIDE ==================== */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-between px-8 lg:px-20 py-12 border-r-[0.5px] border-zinc-800">
+        {/* Brand */}
+        <div className="flex items-center gap-4">
+          <div className="w-8 h-8 bg-amber-600 text-white rounded-[4px] flex items-center justify-center font-display font-semibold text-lg tracking-wider">
+            V
+          </div>
+          <span className="font-display font-medium text-xl tracking-wide">
+            Veritas
+          </span>
+        </div>
 
-      <main className="min-h-screen w-full flex bg-[#0a0a0a] text-zinc-100 font-sans overflow-hidden">
-        {/* LEFT COLUMN: Login Section */}
-        <section className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 lg:px-24 xl:px-32 relative z-10">
-          <div className="max-w-md w-full animate-fade-in-up">
-            {/* Branding / Typography Hierarchy */}
-            <div className="mb-16">
-              <h2 className="text-zinc-500 tracking-[0.2em] text-xs font-semibold uppercase mb-4">
-                Veritas AI
-              </h2>
-              <h1 className="text-4xl lg:text-5xl font-light tracking-tight mb-3">
-                Welcome back.
-              </h1>
-              <p className="text-zinc-400 font-light text-lg">
-                Log in to access your oral exam evaluations.
-              </p>
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col justify-center max-w-md w-full mx-auto py-12">
+          <div className="mb-10">
+            <h1 className="text-4xl md:text-5xl font-display font-medium tracking-tight mb-4">
+              Welcome back
+            </h1>
+            <p className="text-zinc-400 text-lg font-light leading-relaxed">
+              Sign in to continue analyzing talent with AI.
+            </p>
+          </div>
+
+          {/* Clerk Form */}
+          <div className="bg-[#1c1c1f] border-[0.5px] border-zinc-800 rounded-xl p-8 mb-8 shadow-sm">
+            <SignIn
+              path="/login"
+              routing="path"
+              signUpUrl="/register"
+              fallbackRedirectUrl="/"
+              appearance={{
+                variables: {
+                  colorPrimary: "#d97706", // amber-600
+                  colorBackground: "transparent",
+                  colorText: "#f4f4f5",
+                  colorTextSecondary: "#a1a1aa",
+                  colorInputBackground: "#18181b",
+                  colorInputText: "#f4f4f5",
+                  borderRadius: "6px", // Sharper, more editorial corners
+                },
+                elements: {
+                  rootBox: "w-full",
+                  card: "bg-transparent shadow-none border-0 p-0 gap-5",
+                  headerTitle: "hidden",
+                  headerSubtitle: "hidden",
+                  socialButtonsBlockButton:
+                    "bg-[#18181b] border-[0.5px] border-zinc-700 hover:bg-zinc-800 hover:border-zinc-500 text-zinc-200 h-12 transition-all duration-300 ease-out",
+                  dividerLine: "bg-zinc-800",
+                  dividerText: "text-zinc-500 font-light",
+                  formFieldInput:
+                    "bg-[#18181b] border-[0.5px] border-zinc-700 text-zinc-200 h-12 focus:border-amber-600 focus:ring-1 focus:ring-amber-600/20 transition-all duration-300",
+                  formButtonPrimary:
+                    "bg-amber-600 hover:bg-amber-700 text-white font-medium h-12 transition-colors duration-300",
+                  footerActionLink:
+                    "text-amber-600 hover:text-amber-500 transition-colors",
+                  formFieldLabel: "text-zinc-400 font-medium mb-1.5",
+                  footer: "hidden",
+                },
+              }}
+            />
+          </div>
+
+          <p className="text-center text-zinc-500 text-sm">
+            New to Veritas?{" "}
+            <Link
+              to="/register"
+              className="text-amber-600 hover:text-amber-500 font-medium transition-colors"
+            >
+              Create an account
+            </Link>
+          </p>
+        </div>
+
+        {/* Footer */}
+        <div className="text-sm text-zinc-600 font-light">
+          © 2026 Veritas. All rights reserved.
+        </div>
+      </div>
+
+      {/* ==================== RIGHT SIDE ==================== */}
+      <div className="hidden lg:flex w-1/2 items-center justify-center bg-[#18181b] relative overflow-hidden">
+        {/* Soft Charcoal Glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#27272a_0%,_#18181b_70%)] opacity-50"></div>
+
+        <div className="relative z-10 w-full max-w-sm px-6 space-y-6">
+          {/* Decorative subtle line connecting the cards */}
+          <div className="absolute left-[3.25rem] top-12 bottom-12 w-[1px] bg-gradient-to-b from-transparent via-zinc-700 to-transparent z-[-1]"></div>
+
+          {/* Stage 1 - Resume */}
+          <div className="bg-[#1c1c1f] border-[0.5px] border-zinc-800 rounded-xl p-6 flex items-center gap-5 shadow-lg transform transition-transform duration-700 hover:-translate-y-1">
+            <div className="w-12 h-12 bg-zinc-800 border-[0.5px] border-zinc-700 text-zinc-300 rounded-md flex items-center justify-center font-medium text-xs tracking-widest shrink-0">
+              PDF
             </div>
-
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-8">
-              {/* Editorial Input: Thin bottom border, no boxes */}
-              <div className="flex flex-col group">
-                <label
-                  htmlFor="email"
-                  className="text-xs text-zinc-500 uppercase tracking-wider mb-2 transition-colors group-focus-within:text-zinc-300"
-                >
-                  Email Address
-                </label>
-                <input
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  type="email"
-                  id="email"
-                  required
-                  className="bg-transparent border-b border-zinc-800 py-2 text-zinc-100 placeholder-zinc-700 focus:outline-none focus:border-zinc-300 transition-colors"
-                  placeholder="name@example.com"
-                />
-              </div>
-
-              <div className="flex flex-col group">
-                <label
-                  htmlFor="password"
-                  className="text-xs text-zinc-500 uppercase tracking-wider mb-2 transition-colors group-focus-within:text-zinc-300"
-                >
-                  Password
-                </label>
-                <input
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  type="password"
-                  id="password"
-                  required
-                  className="bg-transparent border-b border-zinc-800 py-2 text-zinc-100 placeholder-zinc-700 focus:outline-none focus:border-zinc-300 transition-colors"
-                  placeholder="••••••••"
-                />
-              </div>
-
-              <div className="pt-4">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-zinc-100 text-zinc-950 py-4 text-sm font-medium tracking-wide hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? "Authenticating..." : "Sign In"}
-                </button>
-              </div>
-            </form>
-
-            <div className="mt-12 pt-8 border-t border-zinc-900 text-sm text-zinc-500">
-              <p>
-                Don't have an account?{" "}
-                <Link
-                  to="/register"
-                  className="text-zinc-300 hover:text-white transition-colors border-b border-zinc-700 pb-0.5"
-                >
-                  Request access
-                </Link>
+            <div>
+              <h4 className="text-zinc-200 font-medium tracking-wide">
+                Resume.pdf
+              </h4>
+              <p className="text-zinc-500 text-sm font-light mt-0.5">
+                Active session
               </p>
             </div>
           </div>
-        </section>
 
-        {/* RIGHT COLUMN: Animation / Visual Section */}
-        <section className="hidden lg:flex w-1/2 bg-[#050505] border-l border-zinc-900 items-center justify-center p-12 relative overflow-hidden">
-          {/* Subtle background grid pattern for the "Tech" feel */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+          {/* Stage 2 - Extracting (Continuous Animation) */}
+          <div className="bg-[#1c1c1f] border-[0.5px] border-zinc-800 rounded-xl p-6 space-y-5 shadow-lg relative overflow-hidden">
+            {/* Subtle scanning highlight loop */}
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-amber-600/5 to-transparent h-[200%] animate-[spin_4s_linear_infinite] opacity-30"></div>
 
-          <div className="relative w-full max-w-lg h-[600px] flex items-center justify-center">
-            {/* The Document (PDF) being analyzed */}
-            <div className="absolute left-4 top-12 w-64 h-80 border border-zinc-800 bg-[#0a0a0a]/80 backdrop-blur-sm p-6 shadow-2xl flex flex-col gap-4 transform -rotate-6">
-              {/* Document Header Skeleton */}
-              <div className="w-1/3 h-2 bg-zinc-800 rounded-full"></div>
-              {/* Document Body Skeletons */}
-              <div className="space-y-2 mt-4">
-                <div className="w-full h-2 bg-zinc-800/50 rounded-full"></div>
-                <div className="w-[90%] h-2 bg-zinc-800/50 rounded-full"></div>
-                <div className="w-[95%] h-2 bg-zinc-800/50 rounded-full"></div>
-                <div className="w-4/5 h-2 bg-zinc-800/50 rounded-full"></div>
-              </div>
-              <div className="space-y-2 mt-6">
-                <div className="w-full h-2 bg-zinc-800/50 rounded-full"></div>
-                <div className="w-[85%] h-2 bg-zinc-800/50 rounded-full"></div>
-                <div className="w-[90%] h-2 bg-zinc-800/50 rounded-full"></div>
-              </div>
-
-              {/* Scanning Laser Line */}
-              <div className="absolute left-0 w-full h-[1px] bg-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.5)] animate-scan z-20"></div>
+            <div className="relative flex items-center gap-4 text-zinc-400 text-sm tracking-wide">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+              </span>
+              Extracting experience...
             </div>
+            <div className="relative flex items-center gap-4 text-zinc-400 text-sm tracking-wide">
+              <span className="relative flex h-2 w-2">
+                <span
+                  className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"
+                  style={{ animationDelay: "500ms" }}
+                ></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+              </span>
+              Identifying skills...
+            </div>
+            <div className="relative flex items-center gap-4 text-zinc-400 text-sm tracking-wide">
+              <span className="relative flex h-2 w-2">
+                <span
+                  className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"
+                  style={{ animationDelay: "1000ms" }}
+                ></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+              </span>
+              Analyzing achievements...
+            </div>
+          </div>
 
-            {/* Connecting visual elements (Minimalist paths) */}
-            <div className="absolute w-32 h-[1px] bg-gradient-to-r from-zinc-800 to-indigo-500/30 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform -rotate-12"></div>
-
-            {/* The Report / Extraction Output */}
-            <div className="absolute right-4 bottom-12 w-72 h-auto border border-zinc-800 bg-[#0a0a0a]/90 backdrop-blur-md p-6 shadow-2xl transform translate-y-4">
-              <div className="flex items-center justify-between mb-6 border-b border-zinc-900 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                  <span className="text-xs tracking-widest text-zinc-400 uppercase">
-                    Analysis Complete
-                  </span>
-                </div>
-              </div>
-
-              {/* Report Stats */}
-              <div className="space-y-5">
-                <div>
-                  <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">
-                    Clarity Score
-                  </div>
-                  <div className="flex items-end gap-2">
-                    <span className="text-2xl font-light text-zinc-200">
-                      94
-                    </span>
-                    <span className="text-xs text-zinc-500 mb-1">/100</span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-2">
-                    Key Entities Extracted
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="px-2 py-1 border border-zinc-800 text-[10px] text-zinc-300 rounded-sm">
-                      Syntax
-                    </span>
-                    <span className="px-2 py-1 border border-zinc-800 text-[10px] text-zinc-300 rounded-sm">
-                      Logic
-                    </span>
-                    <span className="px-2 py-1 border border-zinc-800 text-[10px] text-zinc-300 rounded-sm">
-                      Fluency
-                    </span>
-                  </div>
-                </div>
+          {/* Stage 3 - Report */}
+          <div className="bg-[#1c1c1f] border-[0.5px] border-zinc-800 rounded-xl p-6 shadow-lg">
+            <div className="flex justify-between items-center mb-5">
+              <span className="font-medium text-zinc-200 tracking-wide">
+                Interview Report
+              </span>
+              <span className="text-amber-500 font-display font-medium">
+                92%
+              </span>
+            </div>
+            <p className="text-zinc-400 text-sm font-light leading-relaxed mb-6">
+              Strong product sense with proven leadership. Recommended for
+              senior roles based on verbal markers.
+            </p>
+            {/* Continuous breathing progress bar */}
+            <div className="h-[2px] bg-zinc-800 w-full overflow-hidden">
+              <div className="h-full w-[92%] bg-amber-600 animate-pulse relative">
+                <div className="absolute top-0 right-0 bottom-0 w-20 bg-gradient-to-r from-transparent to-white/20"></div>
               </div>
             </div>
           </div>
-        </section>
-      </main>
-    </>
+        </div>
+      </div>
+    </div>
   );
 };
 

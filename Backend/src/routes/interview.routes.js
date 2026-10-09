@@ -50,4 +50,7 @@ interviewRouter.post(
   interviewController.generateResumePdfController,
 );
 
+// Import getUserStatsController at the top, then add:
+router.get("/stats", getUserStatsController);
+
 module.exports = interviewRouter;

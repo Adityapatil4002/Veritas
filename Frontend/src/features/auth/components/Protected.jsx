@@ -6,7 +6,7 @@ const Protected = ({ children }) => {
 
   if (!isLoaded) {
     return (
-      <main>
+      <main style={{ display: "grid", placeItems: "center", height: "100vh" }}>
         <h1>Loading...</h1>
       </main>
     );

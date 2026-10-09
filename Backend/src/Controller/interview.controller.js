@@ -177,9 +177,52 @@ async function generateResumePdfController(req, res) {
   }
 }
 
+/**
+ * @description get user global statistics (total simulations, avg score, estimated hours)
+ */
+async function getUserStatsController(req, res) {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    // Fetch only the matchScore field for efficiency
+    const reports = await interviewReportModel.find({ user: userId }).select("matchScore");
+
+    const totalSimulations = reports.length;
+    
+    let avgMatchScore = 0;
+    if (totalSimulations > 0) {
+      const totalScore = reports.reduce((acc, curr) => acc + (curr.matchScore || 0), 0);
+      avgMatchScore = Math.round(totalScore / totalSimulations);
+    }
+
+    // Estimate 45 minutes (0.75 hours) of AI analysis & user review per report
+    const hoursAnalyzed = (totalSimulations * 0.75).toFixed(1);
+
+    res.status(200).json({
+      message: "Stats fetched successfully",
+      stats: {
+        totalSimulations,
+        avgMatchScore,
+        hoursAnalyzed,
+      },
+    });
+  } catch (error) {
+    console.error("Stats Calculation Error:", error);
+    res.status(500).json({
+      message: "Failed to calculate user statistics",
+      error: error.message,
+    });
+  }
+}
+
 module.exports = {
   generateInterviewReportController,
   getInterviewReportByIdController,
   getAllInterviewReportsController,
   generateResumePdfController,
+  getUserStatsController, // <-- Don't forget to export it!
 };
+
